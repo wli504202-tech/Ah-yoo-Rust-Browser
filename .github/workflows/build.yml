@@ -64,6 +64,10 @@ jobs:
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2" --locked
 
+      - name: Generate Tauri icons from icon.png
+        working-directory: src-tauri
+        run: cargo tauri icon icons/icon.png
+
       - name: Build portable executable (--no-bundle)
         working-directory: src-tauri
         run: cargo tauri build --no-bundle
