@@ -1,0 +1,136 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>Ah yoo~ Rust Browser v0.3.4-[bata]</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:"Segoe UI","Noto Sans TC",sans-serif}
+:root{--bg:#0b0618;--panel:#170b36;--panel2:#241047;--line:#7c3aed88;--txt:#f3efff;--mut:#c4b5fd;--pink:#f0abfc;--cyan:#67e8f9}
+body{background:var(--bg);color:var(--txt);overflow:hidden;height:100vh}
+button{background:#33205f;color:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 12px;cursor:pointer;box-shadow:0 3px 0 #00000088,inset 0 1px 0 #ffffff33}
+button:hover{background:#4c2a8f}button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+button.danger{background:#7f1d3a;border-color:#f43f5e}button.gold{background:linear-gradient(90deg,#f59e0b,#f97316);color:#1a1000;font-weight:700}
+button.black{background:#000;color:#fff;border-color:#555}button.black:hover{background:#fff;color:#000}
+input,select,textarea{background:#221145;border:1px solid #7c3aed66;border-radius:10px;color:#fff;padding:8px 12px;outline:none}
+a{color:var(--pink)}
+#titlebar{height:42px;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(90deg,#160a30,#241047)}
+#titlebar img.logo{width:26px;height:26px;border-radius:50%}
+#tabs{display:flex;gap:6px;flex:1;overflow:hidden}
+.tab{max-width:190px;padding:6px 10px;border-radius:10px 10px 0 0;background:#2a1850;cursor:pointer;white-space:nowrap;font-size:13px;display:flex;gap:6px;align-items:center}
+.tab.on{background:#3d2075;box-shadow:0 0 14px #a855f766}.tab b{color:var(--pink)}
+#toolbar{height:50px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#14092c}
+#addr{flex:1;border-radius:99px;padding:9px 16px}
+#extbar{display:flex;gap:4px}.extbtn{width:34px;height:34px;padding:4px;border-radius:9px}.extbtn img{width:100%;height:100%;object-fit:contain}
+#bookmarks{height:34px;display:none;gap:14px;align-items:center;padding:0 16px;background:#100726;font-size:13px}
+#bookmarks a{color:#ddd6fe;text-decoration:none;cursor:pointer}
+#view{position:relative;height:calc(100vh - 92px)}
+#home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(900px 500px at 50% 30%,#3b1470,#0b0618 70%);overflow:hidden}
+#wave{position:absolute;inset:0;pointer-events:none;opacity:.85}
+#clock{font-size:15px;color:var(--mut);z-index:2}
+h1{font-size:54px;text-shadow:0 0 30px #d946ef;z-index:2}
+h1 span{font-style:italic;background:linear-gradient(90deg,#f0abfc,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+#search{width:min(640px,80vw);display:flex;background:#1d0f42cc;border:1px solid #a855f7;border-radius:99px;padding:6px;z-index:2}
+#search input{flex:1;background:none;border:0;font-size:16px}
+#shortcuts{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;z-index:2}
+.sc{text-align:center;cursor:pointer;font-size:12px;color:#e9d5ff;width:72px}
+.sc img{width:56px;height:56px;border-radius:16px;background:#241047;padding:8px;object-fit:contain;box-shadow:0 6px 20px #0009}
+#now{display:flex;gap:10px;align-items:center;background:#1d0f42aa;padding:8px 16px;border-radius:99px;font-size:13px;z-index:2;flex-wrap:wrap;justify-content:center}
+#gridArrow{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:3;font-size:18px;border-radius:99px;padding:6px 22px}
+#internal{position:absolute;inset:0;display:none;overflow:auto;padding:26px 4vw 60px;background:radial-gradient(1000px 600px at 50% 0,#2a1158,#0b0618 75%)}
+#internal h2{font-size:30px;margin-bottom:6px}#internal h3{margin:18px 0 8px;color:var(--pink)}
+.card{background:#1d0f42b8;border:1px solid #7c3aed55;border-radius:16px;padding:16px;margin:10px 0;backdrop-filter:blur(10px)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mut{color:var(--mut);font-size:13px;line-height:1.7}
+.side{position:fixed;top:92px;bottom:0;width:258px;background:#170b36f2;backdrop-filter:blur(14px);padding:16px;transition:transform .25s;z-index:50;overflow:auto}
+#left{left:0;transform:translateX(-248px)}#right{right:0;transform:translateX(248px)}
+#left:hover,#right:hover{transform:none}
+.edge{position:fixed;top:92px;bottom:0;width:10px;z-index:49}#el{left:0}#er{right:0}
+.side h3{margin:12px 0 6px;color:var(--pink)}.side a{display:block;color:#e9d5ff;padding:7px 4px;cursor:pointer;text-decoration:none;font-size:14px;border-radius:8px}
+.side a:hover{background:#33205f}
+.glass{position:fixed;inset:64px 10vw;background:#170b36e8;border:1px solid #a855f7;border-radius:20px;padding:24px;z-index:60;display:none;overflow:auto;line-height:1.8;backdrop-filter:blur(18px);box-shadow:0 30px 80px #000c}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#241047;border:1px solid #a855f7;padding:12px 22px;border-radius:14px;z-index:200;transition:transform .3s;max-width:84vw;text-align:center}
+#toast.show{transform:translateX(-50%)}
+#ctx{position:fixed;z-index:210;display:none;background:#241047;border:1px solid #7c3aed;border-radius:12px;padding:6px;box-shadow:0 16px 40px #000a}
+#ctx div{padding:7px 14px;cursor:pointer;border-radius:8px;font-size:14px}#ctx div:hover{background:#4c2a8f}
+#find{position:fixed;top:100px;right:20px;z-index:60;display:none;background:#241047;padding:8px;border-radius:12px;gap:6px}
+#seaWave{position:fixed;inset:92px 0 0 0;z-index:40;pointer-events:none;display:none}
+#appgrid{position:absolute;left:4vw;right:4vw;bottom:0;max-height:78%;overflow:auto;background:#150833f5;border:1px solid #a855f7;border-bottom:0;border-radius:24px 24px 0 0;padding:20px;z-index:5;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.25,1);backdrop-filter:blur(16px)}
+#appgrid.open{transform:none}
+.agcat{color:var(--pink);margin:16px 0 8px;font-weight:700}
+.aggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.agapp{text-align:center;cursor:pointer;font-size:12px;padding:12px 4px;border-radius:14px;background:#24104788}
+.agapp:hover{background:#3d2075}.agapp img{width:46px;height:46px;object-fit:contain}
+.storegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.storecard{border-radius:18px;overflow:hidden;background:#1d0f42;cursor:pointer;border:1px solid #7c3aed55;transition:transform .25s}
+.storecard:hover{transform:translateY(-4px) scale(1.015)}
+.storecard img.cover{width:100%;height:140px;object-fit:cover;display:block}
+.storecard .bd{padding:12px 14px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:linear-gradient(90deg,#f59e0b,#f97316);color:#1a1000;margin-right:5px}
+.hero{border-radius:22px;overflow:hidden;position:relative;margin-bottom:18px;border:1px solid #f59e0b88}
+.hero img{width:100%;height:240px;object-fit:cover;display:block}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(transparent,#000d)}
+/* AI fan */
+#aibtn{position:fixed;right:22px;bottom:22px;z-index:80;width:62px;height:62px;border-radius:50%;font-size:15px;font-weight:800;background:radial-gradient(circle at 35% 30%,#f0abfc,#7c3aed 65%);box-shadow:0 0 26px #d946ef99}
+#aifan{position:fixed;right:0;bottom:0;width:560px;height:560px;z-index:79;pointer-events:none;visibility:hidden}
+#aifan.open{visibility:visible}
+.orb{position:absolute;width:86px;height:86px;border-radius:50%;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ffffffcc,var(--c) 55%,#12062add);box-shadow:0 0 30px var(--c);transition:transform .18s;user-select:none}
+#aifan.open .orb{pointer-events:auto}
+.orb img{width:38px;height:38px;object-fit:contain;pointer-events:none}
+.orb span{font-size:11px;font-weight:700;background:#000a;padding:1px 8px;border-radius:99px;pointer-events:none}
+.orb.drag{transform:scale(1.18);z-index:5}
+#aichat{position:fixed;right:18px;bottom:96px;width:min(430px,92vw);height:min(600px,78vh);z-index:85;display:none;flex-direction:column;border-radius:24px;border:1px solid #a855f7;background:linear-gradient(160deg,#1d0f42ee,#0b0618f2);backdrop-filter:blur(18px);overflow:hidden;box-shadow:0 30px 80px #000c}
+#chatlog{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;line-height:1.65;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.msg.me{align-self:flex-end;background:linear-gradient(90deg,#7c3aed,#db2777)}
+.msg.ai{align-self:flex-start;background:#2a1850}
+.modelorb{width:104px;height:104px;border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:radial-gradient(circle at 35% 30%,#fff,#a855f7 55%,#12062a);box-shadow:0 0 36px #d946ef;animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+pre.code{background:#0a0518;border:1px solid #7c3aed44;border-radius:12px;padding:14px;overflow:auto;font-size:13px;line-height:1.55;white-space:pre}
+table.tbl{border-collapse:collapse;width:100%;font-size:13px}table.tbl td,table.tbl th{border:1px solid #7c3aed44;padding:6px 9px;text-align:left}
+.node{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #7c3aed44;border-radius:12px;margin:7px 0;background:#1d0f42aa;cursor:pointer}
+.node.sel{border-color:#f59e0b;box-shadow:0 0 14px #f59e0b66}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:#33205f;font-size:12px}
+#dlbar{position:fixed;left:0;bottom:0;z-index:55;background:#150833ee;border-top:1px solid #7c3aed66;border-radius:0 16px 0 0;padding:8px 14px;font-size:12px;display:none;max-width:70vw}
+details{margin:8px 0}summary{cursor:pointer;color:var(--pink)}
+.kw{color:#f0abfc}.str{color:#86efac}.num{color:#fbbf24}.com{color:#8b7bb8;font-style:italic}
+</style></head><body>
+<div id="titlebar"><img class="logo" src="assets/avatar.png" title="Ah yoo~ Rust Browser v0.3.4-[bata]"><div id="tabs"></div><button id="newtab" title="新增分頁 Ctrl+T">＋</button>
+<button onclick="winCtl('minimize')">—</button><button onclick="winCtl('toggleMaximize')">▢</button><button onclick="winCtl('close')">✕</button></div>
+<div id="toolbar"><button onclick="navPage('back')">←</button><button onclick="navPage('forward')">→</button><button onclick="navPage('reload')">⟳</button>
+<button onclick="goHome()" title="首頁">⌂</button><button id="star" title="加入書籤 Ctrl+D">☆</button>
+<input id="addr" placeholder="搜尋或輸入網址"><div id="extbar"></div>
+<button onclick="openInternal('store')">商店</button><button onclick="openInternal('extensions')">擴充</button>
+<button onclick="openInternal('vpn')">VPN</button><button onclick="openPanel('settings')">設定</button></div>
+<div id="bookmarks"></div>
+<div id="view">
+ <div id="home"><canvas id="wave"></canvas><div id="clock"></div><h1>阿柚 <span>ah yoo~</span></h1>
+  <div id="search"><input id="q" placeholder="搜尋或輸入網址"><button id="searchBtn">➜</button></div>
+  <div id="shortcuts"></div>
+  <div id="now"><span>♪</span><span id="track">Game On 1</span><button id="prev">上一首</button><button id="play">播放</button><button id="next">下一首</button>
+  <button id="importMusic">匯入音樂</button><span id="musicInfo" class="mut"></span><span class="pill">Rust v0.3.4-[bata]</span></div>
+  <button id="gridArrow" title="App Grid 應用中心">⌃ 應用中心</button>
+  <div id="appgrid"></div>
+ </div>
+ <div id="internal"></div>
+</div>
+<canvas id="seaWave"></canvas>
+<div class="edge" id="el"></div><div class="edge" id="er"></div>
+<aside class="side" id="left"><h3>歷史</h3><div id="hist"></div><h3>書籤</h3><div id="bms"></div>
+<h3>管理</h3><a onclick="openInternal('history')">歷史紀錄管理</a><a onclick="openInternal('bookmarks')">書籤管理</a>
+<a onclick="openInternal('downloads')">下載管理</a><a onclick="openInternal('vault')">密碼保管庫</a>
+<a onclick="openInternal('perf')">效能中心</a><a onclick="openInternal('files')">檔案檢視</a></aside>
+<aside class="side" id="right"><h3>阿柚入口</h3>
+<a onclick="openUrl('https://ahyoo-gamer-v3.pages.dev/')">官方網站</a>
+<a onclick="openUrl('https://www.youtube.com/@%E9%98%BF%E6%9F%9A-ahyooo-gamer')">YouTube 頻道</a>
+<a onclick="openUrl('https://github.com/wli504202-tech/Ah-yoo-Browser')">GitHub 倉庫</a>
+<a onclick="openInternal('store')">阿柚 Ah yoo~ 商店</a><a onclick="openInternal('vpn')">VPN</a>
+<h3>帳號</h3><a onclick="accountClick()">訪客（點 + 登入）</a><a onclick="accountClick()">＋ 登入</a>
+<h3>AI 官網</h3><div id="sideAi"></div></aside>
+<div id="panel" class="glass"></div>
+<div id="find"><input id="findq" placeholder="在頁面尋找"><button onclick="findInPage()">尋找</button><button onclick="document.getElementById('find').style.display='none'">✕</button></div>
+<div id="ctx"></div><div id="toast"></div>
+<div id="aifan"></div><button id="aibtn" title="AI 助手">AI</button>
+<div id="aichat"></div>
+<div id="dlbar"></div>
+<audio id="audio" src="assets/game-on-1.ogg"></audio>
+<input type="file" id="filePick" style="display:none">
+<input type="file" id="musicPick" accept="audio/*,.mp3,.ogg,.m4a,.flac,.wav" multiple style="display:none">
+<script src="js/core.js"></script><script src="js/apps.js"></script><script src="js/store.js"></script>
+<script src="js/ai.js"></script><script src="js/vpn.js"></script><script src="js/ext.js"></script>
+<script src="js/fileview.js"></script><script src="js/pages.js"></script>
+</body></html>

@@ -1,0 +1,13 @@
+const assert = require('assert');
+const { parseSubscription } = require('../ui/js/vpn.js');
+const sub = Buffer.from('vless://uuid@a.example.com:443?security=tls#NodeA\nsocks://user:pass@127.0.0.1:1080#Local\ntrojan://pw@b.example.com:443#B').toString('base64');
+let n = parseSubscription(sub);
+assert.strictEqual(n.length, 3); assert.strictEqual(n[0].kind, 'vless'); assert.strictEqual(n[1].user, 'user');
+n = parseSubscription('proxies:\n  - name: C1\n    type: socks5\n    server: 1.2.3.4\n    port: 7890\n    username: u\n    password: p');
+assert.strictEqual(n[0].kind, 'socks'); assert.strictEqual(n[0].port, 7890);
+n = parseSubscription('ss://' + Buffer.from('aes-256-gcm:secret').toString('base64') + '@c.example.com:8388#SS1');
+assert.strictEqual(n[0].host, 'c.example.com'); assert.strictEqual(n[0].pass, 'secret');
+n = parseSubscription('vmess://' + Buffer.from(JSON.stringify({ ps: 'V1', add: 'd.example.com', port: '443' })).toString('base64'));
+assert.strictEqual(n[0].name, 'V1');
+assert.strictEqual(parseSubscription('garbage').length, 0);
+console.log('vpn-parse tests: 5/5 pass');

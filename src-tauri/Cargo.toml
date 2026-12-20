@@ -1,0 +1,24 @@
+[package]
+name = "ah-yoo-rust-browser"
+version = "0.3.4"
+description = "Ah yoo~ Rust Browser v0.3.4-[bata]"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["unstable", "tray-icon"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", features = ["tls", "native-certs"] }
+base64 = "0.22"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+sha2 = "0.10"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
