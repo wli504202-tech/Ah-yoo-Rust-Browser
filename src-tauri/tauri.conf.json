@@ -1,1 +1,43 @@
-{"$schema":"https://schema.tauri.app/config/2","app":{"security":{"csp":null},"windows":[{"decorations":false,"height":800,"label":"main","title":"Ah yoo~ Rust Browser v0.3.4-[bata]","transparent":false,"width":1280}],"withGlobalTauri":true},"build":{"frontendDist":"../ui"},"bundle":{"active":true,"category":"Network","icon":["icons/icon.png"],"longDescription":"Rust + Tauri 2 bata: system WebView (WebView2/WebKitGTK), low memory, fast startup.","shortDescription":"Ah yoo~ Rust Browser v0.3.4-[bata] (Rust + Tauri)","targets":["deb","appimage","nsis"]},"identifier":"com.ahyoo.rustbrowser.bata","productName":"Ah yoo~ Rust Browser","version":"0.3.4"}
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "decorations": false,
+        "height": 800,
+        "label": "main",
+        "title": "Ah yoo~ Rust Browser v0.3.4-[bata]",
+        "transparent": false,
+        "width": 1280
+      }
+    ],
+    "withGlobalTauri": true
+  },
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "bundle": {
+    "active": true,
+    "category": "Utility",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "longDescription": "Rust + Tauri 2 bata: system WebView (WebView2/WebKitGTK), low memory, fast startup.",
+    "shortDescription": "Ah yoo~ Rust Browser v0.3.4-[bata] (Rust + Tauri)",
+    "targets": [
+      "deb",
+      "appimage",
+      "nsis"
+    ]
+  },
+  "identifier": "com.ahyoo.rustbrowser.bata",
+  "productName": "Ah yoo~ Rust Browser",
+  "version": "0.3.4"
+}
